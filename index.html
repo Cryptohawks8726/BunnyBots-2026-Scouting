@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Bunnybots 2026 Scouting</title>
-<script src="qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#111;color:#f5f5f5;margin:0 auto;padding:12px;max-width:480px}
@@ -67,7 +67,18 @@ function upd(k,d){counts[k]=Math.max(0,counts[k]+d);document.getElementById(k).t
 function clean(s){return s.replace(/[\t\r\n]+/g," ").trim()}
 function getChk(c){const a=Array.from(document.querySelectorAll("."+c+":checked")).map(e=>e.value);return a.length?a.join(", "):"None"}
 function v(id){return document.getElementById(id).value}
-function makeQR(){if(typeof QRCode==="undefined"){alert("Make sure qrcode.min.js is in the same folder as index.html!");return}const r=v("robot"),parts=r.split(" "),rShort=parts.length===2?parts[0][0]+parts[1]:"?",vals=[clean(v("scouter")),v("match"),r,v("team"),v("attendance"),counts.auto_Oven_C,counts.auto_Oven_CC,counts.auto_L1_C,counts.auto_L1_CC,counts.auto_L2_C,counts.auto_L2_CC,counts.auto_L3_C,counts.auto_L3_CC,v("autoStart"),v("autoPreload"),v("autoRan"),v("autoPickup"),clean(v("autoNote")),counts.tele_Oven_C,counts.tele_Oven_CC,counts.tele_L1_C,counts.tele_L1_CC,counts.tele_L2_C,counts.tele_L2_CC,counts.tele_L3_C,counts.tele_L3_CC,getChk("intakeChk"),v("teleCapacity"),v("teleCycles"),clean(v("teleNote")),v("endgameBehavior"),clean(v("endgameNote")),clean(v("overallNote"))];document.getElementById("qrcode").innerHTML="";document.getElementById("qrTitle").textContent="M"+(vals[1]||"?")+" - "+rShort+" - "+(vals[3]||"?");new QRCode(document.getElementById("qrcode"),{text:vals.join("\t"),width:240,height:240,correctLevel:QRCode.CorrectLevel.L});document.getElementById("qrModal").style.display="flex"}
+function makeQR(){
+  if(typeof QRious==="undefined"){alert("QR library failed to load—check internet connection.");return}
+  const r=v("robot"),parts=r.split(" "),rShort=parts.length===2?parts[0][0]+parts[1]:"?";
+  const vals=[clean(v("scouter")),v("match"),r,v("team"),v("attendance"),counts.auto_Oven_C,counts.auto_Oven_CC,counts.auto_L1_C,counts.auto_L1_CC,counts.auto_L2_C,counts.auto_L2_CC,counts.auto_L3_C,counts.auto_L3_CC,v("autoStart"),v("autoPreload"),v("autoRan"),v("autoPickup"),clean(v("autoNote")),counts.tele_Oven_C,counts.tele_Oven_CC,counts.tele_L1_C,counts.tele_L1_CC,counts.tele_L2_C,counts.tele_L2_CC,counts.tele_L3_C,counts.tele_L3_CC,getChk("intakeChk"),v("teleCapacity"),v("teleCycles"),clean(v("teleNote")),v("endgameBehavior"),clean(v("endgameNote")),clean(v("overallNote"))];
+  const qrEl=document.getElementById("qrcode");
+  qrEl.innerHTML="";
+  const canvas=document.createElement("canvas");
+  qrEl.appendChild(canvas);
+  document.getElementById("qrTitle").textContent="M"+(vals[1]||"?")+" - "+rShort+" - "+(vals[3]||"?");
+  new QRious({element:canvas,value:vals.join("\t"),size:260,level:"L"});
+  document.getElementById("qrModal").style.display="flex";
+}
 function resetForm(){if(!confirm("Reset form for next match?"))return;document.getElementById("qrModal").style.display="none";const s=v("scouter"),nextM=v("match")?(parseInt(v("match"))||0)+1:"";document.getElementById("scoutForm").reset();document.getElementById("scouter").value=s;document.getElementById("match").value=nextM;document.querySelectorAll("select").forEach(el=>el.selectedIndex=0);Object.keys(counts).forEach(k=>{counts[k]=0;document.getElementById(k).textContent=0})}
 window.addEventListener("load",function(){document.getElementById("scoutForm").reset();document.querySelectorAll("select").forEach(el=>el.selectedIndex=0)});
 buildGrid("autoGrid","auto");buildGrid("teleGrid","tele");
